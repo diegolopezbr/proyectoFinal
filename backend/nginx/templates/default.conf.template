@@ -1,0 +1,36 @@
+server {
+    listen 80;
+    server_name ${API_DOMINIO};
+
+    client_max_body_size 10m;
+
+    location / {
+        proxy_pass http://api:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+    }
+}
+
+server {
+    listen 80;
+    server_name ${APP_DOMINIO};
+
+    resolver 127.0.0.11 valid=10s;
+    set $front http://bic-front:80;
+
+    location / {
+        proxy_pass $front;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+    }
+}
+
+server {
+    listen 80 default_server;
+    server_name _;
+    return 404;
+}

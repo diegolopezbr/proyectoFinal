@@ -1,0 +1,13 @@
+services:
+  front:
+    build:
+      context: .
+      args:
+        VITE_API_URL: ${VITE_API_URL}
+    container_name: bic-front
+    restart: unless-stopped
+
+networks:
+  default:
+    name: bic-red
+    external: true
